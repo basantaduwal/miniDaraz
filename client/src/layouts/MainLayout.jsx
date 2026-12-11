@@ -48,12 +48,19 @@ const Navbar = () => {
     <header className="sticky top-0 z-50 bg-[#faf9f6]/95 backdrop-blur-md border-b border-gray-200/80">
       <div className="page-container">
         <div className="flex h-16 items-center justify-between gap-8">
-          {/* Zone 1: Single-element Brand Wordmark */}
+          {/* Zone 1: Brand Mark + Wordmark */}
           <Link
             to="/"
-            className="font-display text-lg font-extrabold tracking-tight text-gray-950 whitespace-nowrap shrink-0"
+            className="flex items-center gap-2.5 font-display text-lg font-extrabold tracking-tight text-gray-950 whitespace-nowrap shrink-0"
           >
-            Mini Daraz
+            <span className="w-8 h-8 rounded-lg bg-[#e85d04] text-white flex items-center justify-center shrink-0">
+              <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round">
+                <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z" />
+                <line x1="3" y1="6" x2="21" y2="6" />
+                <path d="M16 10a4 4 0 0 1-8 0" />
+              </svg>
+            </span>
+            <span>Mini Daraz</span>
           </Link>
 
           {/* Zone 2: Concise single-line navigation links */}
@@ -232,8 +239,15 @@ const Footer = () => (
     <div className="page-container py-12">
       <div className="grid grid-cols-1 md:grid-cols-3 gap-10">
         <div className="space-y-3">
-          <Link to="/" className="font-display font-extrabold text-lg text-gray-950 block">
-            Mini Daraz
+          <Link to="/" className="inline-flex items-center gap-2.5 font-display font-extrabold text-lg text-gray-950">
+            <span className="w-7 h-7 rounded-lg bg-[#e85d04] text-white flex items-center justify-center shrink-0">
+              <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round">
+                <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z" />
+                <line x1="3" y1="6" x2="21" y2="6" />
+                <path d="M16 10a4 4 0 0 1-8 0" />
+              </svg>
+            </span>
+            <span>Mini Daraz</span>
           </Link>
           <p className="text-sm text-gray-600 leading-relaxed max-w-xs">
             Curated everyday essentials across electronics, apparel, footwear, and homewares—delivered directly to your doorstep.

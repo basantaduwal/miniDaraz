@@ -95,23 +95,23 @@
   }
 }
 
-@layer utilities {
+@layer components {
   .page-container {
     max-width: 1200px;
-    margin: 0 auto;
-    padding: 0 1rem;
+    margin-inline: auto;
+    padding-inline: 1rem;
     width: 100%;
   }
 
   @media (min-width: 640px) {
     .page-container {
-      padding: 0 1.5rem;
+      padding-inline: 1.5rem;
     }
   }
 
   @media (min-width: 1024px) {
     .page-container {
-      padding: 0 2rem;
+      padding-inline: 2rem;
     }
   }
 
@@ -245,6 +245,9 @@
     border-color: #e85d04;
     box-shadow: 0 0 0 3px rgba(232, 93, 4, 0.12);
   }
+}
+
+@layer utilities {
 
   .section-title {
     font-family: var(--font-display);
