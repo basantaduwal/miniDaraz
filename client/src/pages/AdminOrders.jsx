@@ -11,7 +11,7 @@ const AdminOrders = () => {
     setLoading(true);
     try {
       const { data } = await api.get('/orders');
-      setOrders(data.orders);
+      setOrders(data.orders || []);
     } catch {
       setError('Failed to fetch administrative order logs');
     } finally {
@@ -38,41 +38,40 @@ const AdminOrders = () => {
 
   return (
     <div className="space-y-6 animate-fade-in-up">
-      <div>
-        <h1 className="font-display font-bold text-2xl">Sales Orders</h1>
-        <p className="text-xs text-white/40 mt-1">Audit customer transactions and update delivery status</p>
+      <div className="border-b border-gray-200 pb-4">
+        <h1 className="font-display font-bold text-2xl text-gray-950">Sales Orders</h1>
+        <p className="text-sm text-gray-600 mt-0.5">Review customer transactions and update delivery status</p>
       </div>
 
       {success && (
-        <div className="p-3 bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 rounded-lg text-xs font-semibold text-center">
+        <div className="p-3 bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-lg text-xs font-semibold text-center">
           {success}
         </div>
       )}
 
       {error && (
-        <div className="p-3 bg-red-500/10 border border-red-500/20 text-red-400 rounded-lg text-xs font-semibold text-center">
+        <div className="p-3 bg-red-50 border border-red-200 text-red-700 rounded-lg text-xs font-semibold text-center">
           {error}
         </div>
       )}
 
       {loading ? (
-        <div className="space-y-4">
-          {[1, 2].map((i) => (
-            <div key={i} className="h-16 skeleton rounded-lg"></div>
+        <div className="space-y-3">
+          {[1, 2, 3].map((i) => (
+            <div key={i} className="h-16 skeleton rounded-lg" />
           ))}
         </div>
       ) : orders.length === 0 ? (
-        <div className="glass p-12 rounded-lg border border-white/5 text-center space-y-3">
-          <span className="text-4xl block">🛒</span>
-          <h3 className="font-display font-semibold text-lg text-white">No orders found</h3>
-          <p className="text-sm text-white/40">Transactions will appear once customers place checkouts</p>
+        <div className="surface-card p-12 text-center space-y-2">
+          <h2 className="font-display font-bold text-lg text-gray-950">No orders found</h2>
+          <p className="text-sm text-gray-600">Transactions will appear once customers place orders.</p>
         </div>
       ) : (
-        <div className="glass rounded-lg border border-white/5 overflow-hidden">
+        <div className="surface-card overflow-hidden">
           <div className="overflow-x-auto">
             <table className="min-w-[820px] w-full border-collapse text-left text-sm">
               <thead>
-                <tr className="border-b border-white/5 bg-white/[0.02] text-xs font-bold uppercase tracking-wider text-white/40">
+                <tr className="border-b border-gray-200 bg-[#faf9f6] text-xs font-semibold uppercase tracking-wider text-gray-500">
                   <th className="p-4">Order Details</th>
                   <th className="p-4">Customer</th>
                   <th className="p-4">Subtotal</th>
@@ -81,28 +80,28 @@ const AdminOrders = () => {
                   <th className="p-4 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-white/5 text-white/80">
+              <tbody className="divide-y divide-gray-100">
                 {orders.map((order) => {
                   const isClosed = order.orderStatus === 'Delivered' || order.orderStatus === 'Cancelled';
                   return (
-                    <tr key={order._id} className="hover:bg-white/[0.01] transition-all">
-                      <td className="p-4 space-y-1">
-                        <span className="break-anywhere block font-mono text-xs font-bold text-white">{order._id}</span>
-                        <span className="text-[10px] text-white/35 block">
+                    <tr key={order._id} className="hover:bg-gray-50/70 transition-colors">
+                      <td className="p-4 space-y-0.5">
+                        <span className="break-anywhere block font-mono text-xs font-semibold text-gray-950">{order._id}</span>
+                        <span className="text-xs text-gray-500 block tabular-price">
                           {new Date(order.createdAt).toLocaleString()}
                         </span>
                       </td>
                       <td className="p-4">
-                        <span className="block font-semibold text-white">{order.user?.name || 'Deleted User'}</span>
-                        <span className="break-anywhere block text-xs text-white/40">{order.user?.email || 'N/A'}</span>
+                        <span className="block font-semibold text-gray-950">{order.user?.name || 'Deleted User'}</span>
+                        <span className="break-anywhere block text-xs text-gray-500">{order.user?.email || 'N/A'}</span>
                       </td>
-                      <td className="p-4 font-bold text-white">Rs. {order.subtotal.toLocaleString()}</td>
+                      <td className="p-4 tabular-price font-bold text-gray-950">
+                        Rs. {Number(order.subtotal).toLocaleString()}
+                      </td>
                       <td className="p-4">
                         <span
-                          className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase ${
-                            order.paymentStatus === 'Paid'
-                              ? 'bg-emerald-500/10 text-emerald-400'
-                              : 'bg-red-500/10 text-red-400'
+                          className={`text-xs font-semibold ${
+                            order.paymentStatus === 'Paid' ? 'text-emerald-700' : 'text-red-600'
                           }`}
                         >
                           {order.paymentStatus}
@@ -110,12 +109,12 @@ const AdminOrders = () => {
                       </td>
                       <td className="p-4">
                         <span
-                          className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase ${
+                          className={`text-xs font-semibold ${
                             order.orderStatus === 'Delivered'
-                              ? 'bg-emerald-500/10 text-emerald-400'
+                              ? 'text-emerald-700'
                               : order.orderStatus === 'Cancelled'
-                              ? 'bg-red-500/10 text-red-400'
-                              : 'bg-orange-500/10 text-orange-400'
+                              ? 'text-red-600'
+                              : 'text-[#e85d04]'
                           }`}
                         >
                           {order.orderStatus}
@@ -123,18 +122,18 @@ const AdminOrders = () => {
                       </td>
                       <td className="p-4 text-right">
                         {isClosed ? (
-                          <span className="text-xs text-white/30 italic">Order Closed</span>
+                          <span className="text-xs text-gray-400">Closed</span>
                         ) : (
                           <select
                             value={order.orderStatus}
                             onChange={(e) => handleStatusChange(order._id, e.target.value)}
-                            className="bg-white/5 border border-white/10 rounded-lg px-2 py-1 text-white outline-none text-xs cursor-pointer focus:border-orange-500"
+                            className="input-field w-auto py-1.5 px-2.5 text-xs"
                           >
-                            <option value="Pending" className="bg-dark-800">Pending</option>
-                            <option value="Processing" className="bg-dark-800">Processing</option>
-                            <option value="Shipped" className="bg-dark-800">Shipped</option>
-                            <option value="Delivered" className="bg-dark-800">Delivered</option>
-                            <option value="Cancelled" className="bg-dark-800">Cancelled</option>
+                            <option value="Pending">Pending</option>
+                            <option value="Processing">Processing</option>
+                            <option value="Shipped">Shipped</option>
+                            <option value="Delivered">Delivered</option>
+                            <option value="Cancelled">Cancelled</option>
                           </select>
                         )}
                       </td>

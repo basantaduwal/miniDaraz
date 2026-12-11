@@ -13,7 +13,7 @@ const Orders = () => {
       setError('');
       try {
         const { data } = await api.get('/orders/my-orders');
-        setOrders(data.orders);
+        setOrders(data.orders || []);
       } catch (err) {
         setError(err.response?.data?.message || 'Failed to load order history');
       } finally {
@@ -25,120 +25,134 @@ const Orders = () => {
 
   if (loading) {
     return (
-      <div className="page-container py-16 animate-fade-in-up space-y-6">
-        <h2 className="section-title mb-8">Order History</h2>
+      <div className="page-container py-12 space-y-6">
+        <h1 className="section-title">Order History</h1>
         {[1, 2].map((num) => (
-          <div key={num} className="h-44 skeleton rounded-lg"></div>
+          <div key={num} className="h-44 skeleton rounded-xl" />
         ))}
       </div>
     );
   }
 
   return (
-    <div className="page-container py-16 animate-fade-in-up">
-      <div className="mb-8 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between mt-8">
-        <h2 className="section-title">Order History</h2>
-        <span className="text-sm text-white/40">{orders.length} order(s) placed</span>
+    <div className="page-container py-10 lg:py-14 animate-fade-in-up">
+      <div className="mb-8 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between border-b border-gray-200/80 pb-5">
+        <h1 className="section-title">Order History</h1>
+        <span className="tabular-price text-sm text-gray-500">
+          {orders.length} {orders.length === 1 ? 'order' : 'orders'}
+        </span>
       </div>
 
       {error && (
-        <div className="p-3 bg-red-500/10 border border-red-500/20 text-red-400 rounded-lg text-xs font-semibold text-center mb-6">
+        <div className="p-3.5 bg-red-50 border border-red-200 text-red-700 rounded-lg text-xs font-semibold text-center mb-6">
           {error}
         </div>
       )}
 
       {orders.length === 0 ? (
-        <div className="glass p-12 rounded-lg border border-white/5 text-center space-y-4">
-          <span className="text-4xl block">📦</span>
-          <h3 className="font-display font-semibold text-lg text-white">No orders found</h3>
-          <p className="text-sm text-white/40">You haven't placed any orders yet</p>
-          <Link to="/products" className="btn-primary inline-flex text-xs py-2 px-4 mt-2">
-            Explore Products
-          </Link>
+        <div className="surface-card p-12 text-center space-y-4">
+          <h2 className="font-display font-bold text-lg text-gray-950">No orders yet</h2>
+          <p className="text-sm text-gray-600 max-w-sm mx-auto">
+            You haven&apos;t placed any orders yet. Browse the catalog to get started.
+          </p>
+          <div className="pt-1">
+            <Link to="/products" className="btn-primary text-xs py-2.5 px-5">
+              Explore Products
+            </Link>
+          </div>
         </div>
       ) : (
         <div className="space-y-6">
           {orders.map((order) => (
-            <div key={order._id} className="glass p-6 rounded-lg border border-white/5 space-y-6">
-              {/* Order Metadata */}
-              <div className="flex flex-wrap justify-between items-center pb-4 border-b border-white/5 gap-4">
+            <div key={order._id} className="surface-card p-6 space-y-6">
+              <div className="flex flex-wrap justify-between items-start pb-4 border-b border-gray-100 gap-4">
                 <div>
-                  <span className="text-[10px] text-white/40 font-bold uppercase tracking-wider block mb-0.5">Order ID</span>
-                  <span className="break-anywhere font-mono text-sm font-semibold text-white">{order._id}</span>
+                  <span className="text-xs text-gray-500 font-semibold uppercase tracking-wider block mb-0.5">
+                    Order Reference
+                  </span>
+                  <span className="break-anywhere font-mono text-sm font-semibold text-gray-950">
+                    {order._id}
+                  </span>
                 </div>
                 <div>
-                  <span className="text-[10px] text-white/40 font-bold uppercase tracking-wider block mb-0.5">Date Placed</span>
-                  <span className="text-sm text-white/80">
+                  <span className="text-xs text-gray-500 font-semibold uppercase tracking-wider block mb-0.5">
+                    Date Placed
+                  </span>
+                  <span className="text-sm text-gray-800 tabular-price">
                     {new Date(order.createdAt).toLocaleDateString(undefined, {
                       year: 'numeric',
-                      month: 'long',
+                      month: 'short',
                       day: 'numeric',
                     })}
                   </span>
                 </div>
                 <div>
-                  <span className="text-[10px] text-white/40 font-bold uppercase tracking-wider block mb-0.5">Total Charged</span>
-                  <span className="text-sm text-white font-extrabold">Rs. {order.subtotal.toLocaleString()}</span>
+                  <span className="text-xs text-gray-500 font-semibold uppercase tracking-wider block mb-0.5">
+                    Total
+                  </span>
+                  <span className="tabular-price text-sm text-gray-950 font-bold">
+                    Rs. {Number(order.subtotal).toLocaleString()}
+                  </span>
                 </div>
-                <div className="flex gap-2">
-                  {/* Payment Status */}
-                  <span
-                    className={`px-2.5 py-1 rounded-full text-xs font-semibold border ${
-                      order.paymentStatus === 'Paid'
-                        ? 'bg-emerald-500/10 border-emerald-500/20 text-emerald-400'
-                        : 'bg-red-500/10 border-red-500/20 text-red-400'
-                    }`}
-                  >
-                    {order.paymentStatus}
+                <div className="text-right space-y-0.5">
+                  <span className="text-xs text-gray-500 font-semibold uppercase tracking-wider block">
+                    Status
                   </span>
-                  
-                  {/* Order Delivery Status */}
-                  <span
-                    className={`px-2.5 py-1 rounded-full text-xs font-semibold border ${
-                      order.orderStatus === 'Delivered'
-                        ? 'bg-emerald-500/10 border-emerald-500/20 text-emerald-400'
-                        : order.orderStatus === 'Cancelled'
-                        ? 'bg-red-500/10 border-red-500/20 text-red-400'
-                        : 'bg-orange-500/10 border-orange-500/20 text-orange-400'
-                    }`}
-                  >
-                    {order.orderStatus}
-                  </span>
+                  <div className="flex items-center gap-2 text-xs font-semibold">
+                    <span className={order.paymentStatus === 'Paid' ? 'text-emerald-700' : 'text-red-600'}>
+                      {order.paymentStatus}
+                    </span>
+                    <span className="text-gray-300" aria-hidden="true">·</span>
+                    <span
+                      className={
+                        order.orderStatus === 'Delivered'
+                          ? 'text-emerald-700'
+                          : order.orderStatus === 'Cancelled'
+                          ? 'text-red-600'
+                          : 'text-[#e85d04]'
+                      }
+                    >
+                      {order.orderStatus}
+                    </span>
+                  </div>
                 </div>
               </div>
 
-              {/* Items List inside Order */}
               <div className="space-y-4">
                 {order.products.map((item, idx) => (
                   <div key={idx} className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
                     <div className="flex min-w-0 items-center gap-4">
-                      <div className="w-12 h-12 rounded-lg bg-white/5 border border-white/5 flex items-center justify-center shrink-0 overflow-hidden">
+                      <div className="w-12 h-12 rounded-lg bg-[#f3f1ec] border border-gray-200/60 flex items-center justify-center shrink-0 overflow-hidden">
                         {item.product?.image ? (
-                          <img src={item.product.image} alt={item.product.name} className="w-full h-full object-cover" />
+                          <img
+                            src={item.product.image}
+                            alt={item.product.name}
+                            referrerPolicy="no-referrer"
+                            className="w-full h-full object-cover"
+                          />
                         ) : (
-                          <span className="text-xl">📦</span>
+                          <span className="text-[10px] text-gray-400">No img</span>
                         )}
                       </div>
                       <div className="min-w-0">
-                        <h4 className="font-display font-semibold text-white text-sm">
-                          {item.product?.name || 'Deleted Product'}
-                        </h4>
-                        <p className="break-anywhere text-xs text-white/40 mt-0.5">
-                          Quantity: {item.quantity} • Unit Price: Rs. {item.price.toLocaleString()}
+                        <h3 className="font-display font-semibold text-gray-950 text-sm">
+                          {item.product?.name || 'Unavailable Product'}
+                        </h3>
+                        <p className="tabular-price text-xs text-gray-500 mt-0.5">
+                          Qty {item.quantity} · Rs. {Number(item.price).toLocaleString()} each
                         </p>
                       </div>
                     </div>
-                    <span className="shrink-0 text-sm font-semibold text-white/70">
-                      Rs. {(item.price * item.quantity).toLocaleString()}
+                    <span className="tabular-price shrink-0 text-sm font-semibold text-gray-950">
+                      Rs. {Number(item.price * item.quantity).toLocaleString()}
                     </span>
                   </div>
                 ))}
               </div>
 
-              {/* Delivery Address block */}
-              <div className="pt-4 border-t border-white/5 text-xs text-white/40 flex flex-col gap-1">
-                <span className="font-bold uppercase tracking-wider">Shipping Destination</span>
-                <span className="text-white/60 text-sm leading-relaxed">{order.shippingAddress}</span>
+              <div className="pt-4 border-t border-gray-100 text-xs text-gray-500 flex flex-col gap-1">
+                <span className="font-semibold uppercase tracking-wider">Shipping Destination</span>
+                <span className="text-gray-800 text-sm leading-relaxed">{order.shippingAddress}</span>
               </div>
             </div>
           ))}

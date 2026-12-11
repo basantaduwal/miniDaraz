@@ -26,7 +26,11 @@ const __dirname = path.dirname(__filename);
 app.use(helmet({
   contentSecurityPolicy: false,
   xFrameOptions: false,
-  crossOriginResourcePolicy: false // Allows loading images from server locally on client
+  crossOriginResourcePolicy: false,
+  crossOriginOpenerPolicy: false,
+  crossOriginEmbedderPolicy: false,
+  originAgentCluster: false,
+  referrerPolicy: false,
 }));
 
 // CORS Configuration

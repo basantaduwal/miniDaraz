@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate, Link } from 'react-router-dom';
 import api from '../services/api';
 import useCart from '../hooks/useCart';
 import useAuth from '../hooks/useAuth';
@@ -41,7 +41,7 @@ const ProductDetails = () => {
     setSuccessMsg('');
     const res = await addToCart(product._id, quantity);
     if (res.success) {
-      setSuccessMsg(`Successfully added ${quantity} item(s) to your cart!`);
+      setSuccessMsg(`Added ${quantity} item(s) to your cart.`);
       setTimeout(() => setSuccessMsg(''), 4000);
     } else {
       setError(res.message);
@@ -50,14 +50,14 @@ const ProductDetails = () => {
 
   if (loading) {
     return (
-      <div className="page-container py-24 flex justify-center items-center">
-        <div className="w-full max-w-4xl grid grid-cols-1 md:grid-cols-2 gap-12">
-          <div className="h-96 skeleton rounded-lg"></div>
-          <div className="space-y-6">
-            <div className="h-8 w-1/4 skeleton"></div>
-            <div className="h-12 w-3/4 skeleton"></div>
-            <div className="h-6 w-1/3 skeleton"></div>
-            <div className="h-24 w-full skeleton"></div>
+      <div className="page-container py-14">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
+          <div className="aspect-[4/3] skeleton rounded-xl" />
+          <div className="space-y-5">
+            <div className="h-5 w-1/4 skeleton" />
+            <div className="h-10 w-3/4 skeleton" />
+            <div className="h-7 w-1/3 skeleton" />
+            <div className="h-28 w-full skeleton" />
           </div>
         </div>
       </div>
@@ -66,10 +66,9 @@ const ProductDetails = () => {
 
   if (error || !product) {
     return (
-      <div className="page-container py-24 text-center space-y-4">
-        <span className="text-4xl block">⚠️</span>
-        <h2 className="font-display font-bold text-2xl text-white">Error Loading Product</h2>
-        <p className="text-white/40">{error || 'Product not found'}</p>
+      <div className="page-container py-20 text-center space-y-4">
+        <h2 className="font-display font-bold text-2xl text-gray-950">Product unavailable</h2>
+        <p className="text-sm text-gray-600">{error || 'This product could not be found.'}</p>
         <button onClick={() => navigate('/products')} className="btn-secondary text-sm">
           Back to Catalog
         </button>
@@ -78,70 +77,91 @@ const ProductDetails = () => {
   }
 
   const isOutOfStock = product.stock === 0;
-  // Limit selection options up to 10 or stock level, whichever is smaller
   const maxQtySelect = Math.min(product.stock, 10);
   const qtyOptions = Array.from({ length: maxQtySelect }, (_, i) => i + 1);
 
   return (
-    <div className="page-container py-16 animate-fade-in-up">
-      <div className="grid grid-cols-1 gap-8 md:grid-cols-2 md:gap-12">
-        {/* Product Image */}
-        <div className="relative flex h-[min(400px,70vw)] min-h-64 items-center justify-center overflow-hidden rounded-lg border border-white/5 bg-white/5 md:h-[400px]">
-          {product.image ? (
-            <img
-              src={product.image}
-              alt={product.name}
-              className="w-full h-full object-cover"
-            />
-          ) : (
-            <span className="text-8xl">📦</span>
-          )}
-          {isOutOfStock && (
-            <div className="absolute inset-0 bg-black/60 flex items-center justify-center">
-              <span className="px-6 py-2.5 rounded-full bg-red-500 text-white font-extrabold tracking-wider uppercase text-sm">
-                Out of Stock
-              </span>
-            </div>
-          )}
+    <div className="page-container py-10 lg:py-16 animate-fade-in-up">
+      <div className="mb-6 text-xs text-gray-500 flex items-center gap-2">
+        <Link to="/products" className="hover:text-gray-950 transition-colors">Catalog</Link>
+        <span aria-hidden="true">/</span>
+        <Link
+          to={`/products?category=${encodeURIComponent(product.category)}`}
+          className="hover:text-gray-950 transition-colors"
+        >
+          {product.category}
+        </Link>
+        <span aria-hidden="true">/</span>
+        <span className="text-gray-900 font-medium truncate max-w-[200px]">{product.name}</span>
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+        {/* Product Gallery */}
+        <div className="lg:col-span-7">
+          <div className="relative aspect-[4/3] w-full rounded-xl overflow-hidden bg-[#f3f1ec] border border-gray-200/80 flex items-center justify-center">
+            {product.image ? (
+              <img
+                src={product.image}
+                alt={product.name}
+                referrerPolicy="no-referrer"
+                className="w-full h-full object-cover"
+              />
+            ) : (
+              <div className="flex flex-col items-center gap-2 text-gray-400">
+                <svg className="w-12 h-12" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+                </svg>
+                <span className="text-sm">Product image unavailable</span>
+              </div>
+            )}
+          </div>
         </div>
 
-        {/* Product Info */}
-        <div className="space-y-6 flex flex-col justify-center">
+        {/* Contiguous Purchase Module */}
+        <div className="lg:col-span-5 lg:sticky lg:top-24 surface-card p-6 sm:p-8 space-y-6">
           <div className="space-y-2">
-            <span className="px-3 py-1 rounded-full bg-orange-500/10 border border-orange-500/20 text-xs font-semibold text-orange-400 uppercase tracking-wider">
-              {product.category}
-            </span>
-            <h1 className="break-anywhere font-display mt-2 text-3xl font-extrabold text-white sm:text-4xl">
+            <div className="flex items-center gap-2 text-xs text-gray-500">
+              <span className="uppercase tracking-wider font-semibold text-[#e85d04]">
+                {product.category}
+              </span>
+              <span aria-hidden="true">·</span>
+              <span className={isOutOfStock ? 'text-red-600 font-semibold' : 'text-emerald-700 font-semibold'}>
+                {isOutOfStock ? 'Out of stock' : `${product.stock} in stock`}
+              </span>
+            </div>
+
+            <h1 className="font-display font-extrabold text-2xl sm:text-3xl text-gray-950 [text-wrap:balance]">
               {product.name}
             </h1>
           </div>
 
-          <p className="text-3xl font-extrabold text-white">Rs. {product.price.toLocaleString()}</p>
+          <p className="tabular-price font-display font-extrabold text-2xl text-gray-950">
+            Rs. {Number(product.price).toLocaleString()}
+          </p>
 
-          <div className="space-y-1">
-            <label className="text-xs font-bold uppercase tracking-wider text-white/40 block">Description</label>
-            <p className="text-white/60 leading-relaxed text-sm">{product.description}</p>
+          <div className="border-t border-gray-100 pt-5 space-y-2">
+            <h2 className="text-xs font-semibold uppercase tracking-wider text-gray-500">
+              Description
+            </h2>
+            <p className="text-sm text-gray-700 leading-relaxed">
+              {product.description}
+            </p>
           </div>
 
-          <div className="border-t border-white/5 pt-6 space-y-4">
-            <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
-              <span className="text-xs font-bold uppercase tracking-wider text-white/40">Availability</span>
-              <span className={`text-sm font-semibold ${isOutOfStock ? 'text-red-400' : 'text-emerald-400'}`}>
-                {isOutOfStock ? 'Out of stock' : `${product.stock} units available`}
-              </span>
-            </div>
-
-            {/* Quantity Selector */}
+          <div className="border-t border-gray-100 pt-5 space-y-4">
             {!isOutOfStock && !isAdmin && (
-              <div className="flex flex-wrap items-center gap-4 py-2">
-                <label className="text-xs font-bold uppercase tracking-wider text-white/50">Quantity</label>
+              <div className="flex items-center justify-between gap-4">
+                <label htmlFor="qty-select" className="text-xs font-semibold uppercase tracking-wider text-gray-600">
+                  Quantity
+                </label>
                 <select
+                  id="qty-select"
                   value={quantity}
                   onChange={(e) => setQuantity(Number(e.target.value))}
-                  className="bg-white/5 border border-white/10 rounded-lg px-3 py-1.5 text-white outline-none text-sm cursor-pointer focus:border-orange-500"
+                  className="input-field w-24 py-2 text-sm tabular-price"
                 >
                   {qtyOptions.map((qty) => (
-                    <option key={qty} value={qty} className="bg-dark-800">
+                    <option key={qty} value={qty}>
                       {qty}
                     </option>
                   ))}
@@ -150,25 +170,23 @@ const ProductDetails = () => {
             )}
 
             {successMsg && (
-              <div className="p-3 bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 rounded-lg text-xs font-semibold text-center">
+              <div className="p-3 bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-lg text-xs font-semibold text-center">
                 {successMsg}
               </div>
             )}
 
-            {/* Action Button */}
-            {!isAdmin && (
+            {!isAdmin ? (
               <button
+                type="button"
                 disabled={isOutOfStock || cartLoading}
                 onClick={handleAddToCart}
-                className="btn-primary w-full sm:w-auto h-12 justify-center text-sm disabled:opacity-50 disabled:cursor-not-allowed"
+                className="btn-primary w-full h-12 text-sm disabled:opacity-50"
               >
                 {isOutOfStock ? 'Out of Stock' : cartLoading ? 'Adding to Cart...' : 'Add to Cart'}
               </button>
-            )}
-
-            {isAdmin && (
-              <div className="p-4 bg-orange-500/10 border border-orange-500/20 text-orange-400 rounded-lg text-xs font-semibold">
-                You are logged in as Admin. Catalog modifications can be handled in the Admin Panel.
+            ) : (
+              <div className="p-3.5 bg-orange-50 border border-orange-200 text-orange-900 rounded-lg text-xs font-medium">
+                Signed in as Admin. Manage this listing from the Admin Inventory panel.
               </div>
             )}
           </div>

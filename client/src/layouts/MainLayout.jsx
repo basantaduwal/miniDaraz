@@ -1,6 +1,5 @@
-import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { Outlet } from 'react-router-dom';
+import { useState, useRef, useEffect } from 'react';
+import { Link, NavLink, useNavigate, Outlet } from 'react-router-dom';
 import useAuth from '../hooks/useAuth';
 import useCart from '../hooks/useCart';
 
@@ -8,14 +7,34 @@ const Navbar = () => {
   const { user, isAuthenticated, isAdmin, logout } = useAuth();
   const { cartItemCount } = useCart();
   const navigate = useNavigate();
+  const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [dropdownOpen, setDropdownOpen] = useState(false);
+  const dropdownRef = useRef(null);
+  const searchInputRef = useRef(null);
+
+  useEffect(() => {
+    const handleClickOutside = (e) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(e.target)) {
+        setDropdownOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
+
+  useEffect(() => {
+    if (searchOpen && searchInputRef.current) {
+      searchInputRef.current.focus();
+    }
+  }, [searchOpen]);
 
   const handleSearch = (e) => {
     e.preventDefault();
     if (searchQuery.trim()) {
       navigate(`/products?keyword=${encodeURIComponent(searchQuery.trim())}`);
       setSearchQuery('');
+      setSearchOpen(false);
     }
   };
 
@@ -26,113 +45,145 @@ const Navbar = () => {
   };
 
   return (
-    <header className="sticky top-0 z-50 bg-white border-b border-gray-200 shadow-sm">
+    <header className="sticky top-0 z-50 bg-[#faf9f6]/95 backdrop-blur-md border-b border-gray-200/80">
       <div className="page-container">
-        <nav className="flex min-h-16 flex-wrap items-center gap-3 py-3 sm:h-16 sm:flex-nowrap sm:gap-4 sm:py-0">
-
-          {/* Logo */}
-          <Link to="/" className="flex items-center gap-2 shrink-0">
-            <div className="w-8 h-8 rounded-lg gradient-primary flex items-center justify-center">
-              <span className="text-white font-bold text-sm">M</span>
-            </div>
-            <span className="font-display font-bold text-xl gradient-text hidden sm:block">
-              Mini Daraz
-            </span>
+        <div className="flex h-16 items-center justify-between gap-8">
+          {/* Zone 1: Single-element Brand Wordmark */}
+          <Link
+            to="/"
+            className="font-display text-lg font-extrabold tracking-tight text-gray-950 whitespace-nowrap shrink-0"
+          >
+            Mini Daraz
           </Link>
 
-          {/* Search bar */}
-          <form onSubmit={handleSearch} className="order-3 w-full sm:order-none sm:mx-auto sm:max-w-2xl sm:flex-1">
-            <div className="relative">
-              <input
-                type="text"
-                className="input-field pl-4 pr-10 h-10 text-sm bg-gray-50 text-gray-800 placeholder:text-gray-400 border-gray-200"
-                placeholder="Search products..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-              />
-              <button
-                type="submit"
-                className="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 rounded-md text-orange-500 hover:text-orange-600 transition-colors"
+          {/* Zone 2: Concise single-line navigation links */}
+          <nav className="hidden lg:flex items-center gap-7 text-sm font-medium text-gray-600">
+            <NavLink
+              to="/products"
+              end
+              className={({ isActive }) =>
+                `whitespace-nowrap shrink-0 py-1 border-b transition-colors ${
+                  isActive
+                    ? 'text-gray-950 border-gray-950'
+                    : 'border-transparent hover:text-gray-950 hover:border-gray-300'
+                }`
+              }
+            >
+              Shop All
+            </NavLink>
+            <Link
+              to="/products?category=Electronics"
+              className="whitespace-nowrap shrink-0 py-1 border-b border-transparent hover:text-gray-950 hover:border-gray-300 transition-colors"
+            >
+              Electronics
+            </Link>
+            <Link
+              to="/products?category=Clothing"
+              className="whitespace-nowrap shrink-0 py-1 border-b border-transparent hover:text-gray-950 hover:border-gray-300 transition-colors"
+            >
+              Clothing
+            </Link>
+            <Link
+              to="/products?category=Home+%26+Kitchen"
+              className="whitespace-nowrap shrink-0 py-1 border-b border-transparent hover:text-gray-950 hover:border-gray-300 transition-colors"
+            >
+              Home & Kitchen
+            </Link>
+            {isAuthenticated && !isAdmin && (
+              <NavLink
+                to="/orders"
+                className={({ isActive }) =>
+                  `whitespace-nowrap shrink-0 py-1 border-b transition-colors ${
+                    isActive
+                      ? 'text-gray-950 border-gray-950'
+                      : 'border-transparent hover:text-gray-950 hover:border-gray-300'
+                  }`
+                }
               >
-                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                </svg>
-              </button>
-            </div>
-          </form>
+                Orders
+              </NavLink>
+            )}
+          </nav>
 
-          {/* Right actions */}
-          <div className="ml-auto flex shrink-0 items-center gap-2 sm:gap-3">
+          {/* Zone 3: Search toggle, Cart & Account / Primary Action */}
+          <div className="flex items-center gap-3 shrink-0">
+            <button
+              type="button"
+              onClick={() => setSearchOpen((prev) => !prev)}
+              aria-label="Search catalog"
+              className="p-2 rounded-lg text-gray-600 hover:text-gray-950 hover:bg-black/5 transition-colors"
+            >
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+              </svg>
+            </button>
 
-            {/* Cart icon */}
             {isAuthenticated && !isAdmin && (
               <Link
                 to="/cart"
-                className="relative p-2 rounded-lg text-gray-600 hover:text-gray-900 hover:bg-gray-100 transition-all"
+                aria-label="Shopping cart"
+                className="relative flex items-center gap-1.5 px-2.5 py-2 rounded-lg text-sm font-medium text-gray-700 hover:text-gray-950 hover:bg-black/5 transition-colors whitespace-nowrap shrink-0"
               >
-                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
+                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
                 </svg>
-                {cartItemCount > 0 && (
-                  <span className="badge absolute -top-1 -right-1 text-[10px] min-w-[18px] h-[18px]">
-                    {cartItemCount > 99 ? '99+' : cartItemCount}
-                  </span>
-                )}
+                <span className="tabular-price text-xs font-semibold">
+                  {cartItemCount}
+                </span>
               </Link>
             )}
 
-            {/* Auth section */}
             {isAuthenticated ? (
-              <div className="relative">
+              <div className="relative" ref={dropdownRef}>
                 <button
-                  onClick={() => setDropdownOpen(!dropdownOpen)}
-                  className="flex min-w-0 items-center gap-2 rounded-lg px-2 py-1.5 text-sm transition-all hover:bg-gray-100 sm:px-3"
+                  type="button"
+                  onClick={() => setDropdownOpen((prev) => !prev)}
+                  className="flex items-center gap-2 rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-sm font-medium text-gray-900 hover:border-gray-300 transition-colors whitespace-nowrap shrink-0"
                 >
-                  <div className="w-7 h-7 rounded-full gradient-primary flex items-center justify-center text-white font-bold text-xs uppercase shrink-0">
+                  <span className="w-5 h-5 rounded-full bg-gray-900 text-white flex items-center justify-center text-[11px] font-bold uppercase shrink-0">
                     {user?.name?.charAt(0) || 'U'}
-                  </div>
-                  <span className="text-gray-700 hidden md:block max-w-[100px] truncate">{user?.name}</span>
-                  <svg className={`w-4 h-4 text-gray-500 transition-transform ${dropdownOpen ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  </span>
+                  <span className="hidden sm:inline max-w-[110px] truncate">{user?.name}</span>
+                  <svg className={`w-3.5 h-3.5 text-gray-500 transition-transform ${dropdownOpen ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
                   </svg>
                 </button>
 
                 {dropdownOpen && (
-                  <div className="absolute right-0 top-full mt-2 w-48 bg-white rounded-lg border border-gray-200 shadow-2xl py-1 z-50">
+                  <div className="absolute right-0 top-full mt-2 w-52 bg-white rounded-xl border border-gray-200 shadow-lg py-1.5 z-50">
                     <div className="px-4 py-2 border-b border-gray-100">
-                      <p className="text-xs text-gray-400">Signed in as</p>
-                      <p className="text-sm font-medium text-gray-800 truncate">{user?.email}</p>
+                      <p className="text-[11px] text-gray-500">Signed in as</p>
+                      <p className="text-xs font-semibold text-gray-900 truncate">{user?.email}</p>
                     </div>
-                    <Link to="/profile" onClick={() => setDropdownOpen(false)}
-                      className="flex items-center gap-2 px-4 py-2 text-sm text-gray-600 hover:text-gray-900 hover:bg-gray-50 transition-all">
-                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-                      </svg>
+                    <Link
+                      to="/profile"
+                      onClick={() => setDropdownOpen(false)}
+                      className="block px-4 py-2 text-sm text-gray-700 hover:text-gray-950 hover:bg-gray-50 transition-colors"
+                    >
                       Profile
                     </Link>
-                    <Link to="/orders" onClick={() => setDropdownOpen(false)}
-                      className="flex items-center gap-2 px-4 py-2 text-sm text-gray-600 hover:text-gray-900 hover:bg-gray-50 transition-all">
-                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
-                      </svg>
+                    <Link
+                      to="/orders"
+                      onClick={() => setDropdownOpen(false)}
+                      className="block px-4 py-2 text-sm text-gray-700 hover:text-gray-950 hover:bg-gray-50 transition-colors"
+                    >
                       My Orders
                     </Link>
                     {isAdmin && (
-                      <Link to="/admin" onClick={() => setDropdownOpen(false)}
-                        className="flex items-center gap-2 px-4 py-2 text-sm text-orange-500 hover:text-orange-600 hover:bg-gray-50 transition-all">
-                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                        </svg>
+                      <Link
+                        to="/admin"
+                        onClick={() => setDropdownOpen(false)}
+                        className="block px-4 py-2 text-sm font-medium text-[#e85d04] hover:bg-orange-50/60 transition-colors"
+                      >
                         Admin Panel
                       </Link>
                     )}
-                    <div className="border-t border-gray-100 mt-1">
-                      <button onClick={handleLogout}
-                        className="w-full flex items-center gap-2 px-4 py-2 text-sm text-red-500 hover:text-red-600 hover:bg-gray-50 transition-all">
-                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
-                        </svg>
+                    <div className="border-t border-gray-100 mt-1 pt-1">
+                      <button
+                        type="button"
+                        onClick={handleLogout}
+                        className="w-full text-left px-4 py-2 text-sm text-red-600 hover:bg-red-50/60 transition-colors"
+                      >
                         Sign Out
                       </button>
                     </div>
@@ -140,68 +191,109 @@ const Navbar = () => {
                 )}
               </div>
             ) : (
-              <div className="flex items-center gap-2">
-                <Link to="/login" className="btn-secondary px-3 py-2 text-xs sm:px-4 sm:text-sm">
-                  Login
-                </Link>
-                <Link to="/register" className="btn-primary px-3 py-2 text-xs sm:px-4 sm:text-sm">
-                  Register
-                </Link>
-              </div>
+              <Link
+                to="/login"
+                className="btn-primary px-4 py-2 text-xs sm:text-sm whitespace-nowrap shrink-0"
+              >
+                Sign In
+              </Link>
             )}
           </div>
-        </nav>
+        </div>
+
+        {/* Expandable Search Bar (on demand only) */}
+        {searchOpen && (
+          <form onSubmit={handleSearch} className="pb-3 pt-1 animate-fade-in">
+            <div className="relative flex items-center gap-2">
+              <input
+                ref={searchInputRef}
+                type="text"
+                className="input-field pr-24 text-sm"
+                placeholder="Search electronics, apparel, footwear, homewares..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+              />
+              <button
+                type="submit"
+                className="absolute right-1.5 px-3 py-1.5 text-xs font-semibold rounded-md bg-gray-900 text-white hover:bg-[#e85d04] transition-colors"
+              >
+                Search
+              </button>
+            </div>
+          </form>
+        )}
       </div>
     </header>
   );
 };
 
 const Footer = () => (
-  <footer className="bg-white border-t border-gray-200 mt-1">
-    <div className="page-container py-10">
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mt-4">
-        <div>
-          <div className="flex items-center gap-2 mb-3">
-            <div className="w-7 h-7 rounded-lg gradient-primary flex items-center justify-center">
-              <span className="text-white font-bold text-xs">M</span>
-            </div>
-            <span className="font-bold text-lg gradient-text">Mini Daraz</span>
-          </div>
-          <p className="text-sm text-gray-500 leading-relaxed">
-            Your premium online shopping destination. Quality products delivered to your doorstep.
+  <footer className="bg-white border-t border-gray-200 mt-auto">
+    <div className="page-container py-12">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-10">
+        <div className="space-y-3">
+          <Link to="/" className="font-display font-extrabold text-lg text-gray-950 block">
+            Mini Daraz
+          </Link>
+          <p className="text-sm text-gray-600 leading-relaxed max-w-xs">
+            Curated everyday essentials across electronics, apparel, footwear, and homewares—delivered directly to your doorstep.
           </p>
         </div>
+
         <div>
-          <h4 className="text-sm font-semibold text-gray-700 mb-3 uppercase tracking-wider">Shop</h4>
-          <ul className="space-y-2">
-            {['All Products', 'Electronics', 'Clothing', 'Footwear'].map((item) => (
-              <li key={item}>
-                <Link to="/products" className="text-sm text-gray-500 hover:text-orange-500 transition-colors">{item}</Link>
-              </li>
-            ))}
+          <h4 className="font-display text-xs font-semibold text-gray-900 mb-3 tracking-wide">
+            Departments
+          </h4>
+          <ul className="space-y-2.5 text-sm text-gray-600">
+            <li>
+              <Link to="/products" className="hover:text-gray-950 transition-colors">All Products</Link>
+            </li>
+            <li>
+              <Link to="/products?category=Electronics" className="hover:text-gray-950 transition-colors">Electronics</Link>
+            </li>
+            <li>
+              <Link to="/products?category=Clothing" className="hover:text-gray-950 transition-colors">Clothing</Link>
+            </li>
+            <li>
+              <Link to="/products?category=Footwear" className="hover:text-gray-950 transition-colors">Footwear</Link>
+            </li>
+            <li>
+              <Link to="/products?category=Home+%26+Kitchen" className="hover:text-gray-950 transition-colors">Home & Kitchen</Link>
+            </li>
           </ul>
         </div>
+
         <div>
-          <h4 className="text-sm font-semibold text-gray-700 mb-3 uppercase tracking-wider">Account</h4>
-          <ul className="space-y-2">
-            {[['Profile', '/profile'], ['My Orders', '/orders'], ['Cart', '/cart']].map(([label, path]) => (
-              <li key={label}>
-                <Link to={path} className="text-sm text-gray-500 hover:text-orange-500 transition-colors">{label}</Link>
-              </li>
-            ))}
+          <h4 className="font-display text-xs font-semibold text-gray-900 mb-3 tracking-wide">
+            Account
+          </h4>
+          <ul className="space-y-2.5 text-sm text-gray-600">
+            <li>
+              <Link to="/profile" className="hover:text-gray-950 transition-colors">Profile</Link>
+            </li>
+            <li>
+              <Link to="/orders" className="hover:text-gray-950 transition-colors">Order History</Link>
+            </li>
+            <li>
+              <Link to="/cart" className="hover:text-gray-950 transition-colors">Shopping Cart</Link>
+            </li>
+            <li>
+              <Link to="/register" className="hover:text-gray-950 transition-colors">Create Account</Link>
+            </li>
           </ul>
         </div>
       </div>
-      <div className="mt-1 mb-2 flex flex-col gap-2 border-t border-gray-200 pt-6 sm:flex-row sm:items-center sm:justify-between">
-        <p className="text-xs text-gray-400">© 2026 Mini Daraz. University Project.</p>
-        <p className="text-xs text-gray-400">Built with MERN Stack</p>
+
+      <div className="mt-10 pt-6 border-t border-gray-200 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between text-xs text-gray-500">
+        <p>© 2026 Mini Daraz. All rights reserved.</p>
+        <p>Curated Commerce Platform</p>
       </div>
     </div>
   </footer>
 );
 
 const MainLayout = () => (
-  <div className="flex flex-col min-h-screen">
+  <div className="flex flex-col min-h-screen bg-[#faf9f6] text-gray-950">
     <Navbar />
     <main className="flex-1">
       <Outlet />

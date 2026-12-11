@@ -2,27 +2,51 @@ import { useState, useEffect, useCallback } from 'react';
 import api from '../services/api';
 import { AuthContext } from './authContextValue';
 
+const safeGetStorage = (key) => {
+  try {
+    return window.localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+};
+
+const safeSetStorage = (key, value) => {
+  try {
+    window.localStorage.setItem(key, value);
+  } catch {
+    // Ignore storage access errors in restricted iframes
+  }
+};
+
+const safeRemoveStorage = (key) => {
+  try {
+    window.localStorage.removeItem(key);
+  } catch {
+    // Ignore storage access errors in restricted iframes
+  }
+};
+
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(() => {
     try {
-      const stored = localStorage.getItem('user');
+      const stored = safeGetStorage('user');
       return stored ? JSON.parse(stored) : null;
     } catch {
       return null;
     }
   });
 
-  const [token, setToken] = useState(() => localStorage.getItem('token') || null);
+  const [token, setToken] = useState(() => safeGetStorage('token') || null);
   const [loading, setLoading] = useState(false);
 
   // Persist auth state to localStorage whenever it changes
   useEffect(() => {
     if (token && user) {
-      localStorage.setItem('token', token);
-      localStorage.setItem('user', JSON.stringify(user));
+      safeSetStorage('token', token);
+      safeSetStorage('user', JSON.stringify(user));
     } else {
-      localStorage.removeItem('token');
-      localStorage.removeItem('user');
+      safeRemoveStorage('token');
+      safeRemoveStorage('user');
     }
   }, [token, user]);
 

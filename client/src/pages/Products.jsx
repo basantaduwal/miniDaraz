@@ -2,19 +2,19 @@ import { useState, useEffect, useCallback } from 'react';
 import { useSearchParams, Link } from 'react-router-dom';
 import api from '../services/api';
 
+const CATEGORIES = ['', 'Electronics', 'Clothing', 'Footwear', 'Books', 'Home & Kitchen'];
+
 const Products = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
-  // Local state for filters
   const [category, setCategory] = useState(searchParams.get('category') || '');
   const [minPrice, setMinPrice] = useState(searchParams.get('minPrice') || '');
   const [maxPrice, setMaxPrice] = useState(searchParams.get('maxPrice') || '');
   const [keyword, setKeyword] = useState(searchParams.get('keyword') || '');
 
-  // Synchronize state with URL search params when search params change
   useEffect(() => {
     setKeyword(searchParams.get('keyword') || '');
     setCategory(searchParams.get('category') || '');
@@ -22,7 +22,6 @@ const Products = () => {
     setMaxPrice(searchParams.get('maxPrice') || '');
   }, [searchParams]);
 
-  // Fetch products based on filters
   const fetchProducts = useCallback(async () => {
     setLoading(true);
     setError('');
@@ -34,7 +33,7 @@ const Products = () => {
       if (maxPrice.trim()) params.maxPrice = maxPrice.trim();
 
       const { data } = await api.get('/products', { params });
-      setProducts(data.products);
+      setProducts(data.products || []);
     } catch (err) {
       setError(err.response?.data?.message || 'Failed to load products');
     } finally {
@@ -46,12 +45,21 @@ const Products = () => {
     fetchProducts();
   }, [fetchProducts]);
 
-  // Apply filters by updating URL params
   const handleApplyFilters = (e) => {
     e?.preventDefault();
     const params = {};
     if (keyword.trim()) params.keyword = keyword.trim();
     if (category.trim()) params.category = category.trim();
+    if (minPrice.trim()) params.minPrice = minPrice.trim();
+    if (maxPrice.trim()) params.maxPrice = maxPrice.trim();
+    setSearchParams(params);
+  };
+
+  const handleCategoryTab = (cat) => {
+    setCategory(cat);
+    const params = {};
+    if (keyword.trim()) params.keyword = keyword.trim();
+    if (cat) params.category = cat;
     if (minPrice.trim()) params.minPrice = minPrice.trim();
     if (maxPrice.trim()) params.maxPrice = maxPrice.trim();
     setSearchParams(params);
@@ -66,42 +74,77 @@ const Products = () => {
   };
 
   return (
-    <div className="page-container py-16 animate-fade-in-up">
-      <div className="flex flex-col md:flex-row gap-8 mt-8">
+    <div className="page-container py-10 lg:py-14 animate-fade-in-up">
+      <div className="flex flex-col gap-6 pb-8 border-b border-gray-200/80 mb-8">
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div className="space-y-1">
+            <h1 className="section-title">Catalog</h1>
+            <p className="text-sm text-gray-600">
+              Filter by department, keyword, or price range.
+            </p>
+          </div>
+          <span className="tabular-price text-sm text-gray-500">
+            {products.length} {products.length === 1 ? 'item' : 'items'}
+          </span>
+        </div>
+
+        {/* Interactive department filter tabs */}
+        <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
+          {CATEGORIES.map((cat) => {
+            const label = cat || 'All';
+            const isActive = category === cat;
+            return (
+              <button
+                key={label}
+                type="button"
+                onClick={() => handleCategoryTab(cat)}
+                className={`px-3.5 py-2 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap shrink-0 ${
+                  isActive
+                    ? 'bg-gray-950 text-white'
+                    : 'bg-white border border-gray-200 text-gray-700 hover:border-gray-300 hover:text-gray-950'
+                }`}
+              >
+                {label}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      <div className="flex flex-col lg:flex-row gap-8">
         {/* Filters Sidebar */}
-        <aside className="w-full md:w-64 glass p-6 rounded-lg border border-white/5 h-fit space-y-6">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <h3 className="font-display font-bold text-lg text-white">Filters</h3>
+        <aside className="w-full lg:w-64 shrink-0 surface-card p-6 h-fit space-y-6">
+          <div className="flex items-center justify-between gap-3">
+            <h2 className="font-display font-bold text-base text-gray-950">Refine</h2>
             <button
+              type="button"
               onClick={handleClearFilters}
-              className="text-xs text-orange-400 hover:text-orange-300 font-semibold"
+              className="text-xs text-[#e85d04] hover:text-[#c84b04] font-semibold transition-colors"
             >
-              Clear All
+              Reset
             </button>
           </div>
 
-          <form onSubmit={handleApplyFilters} className="space-y-6">
-            {/* Search Keyword */}
+          <form onSubmit={handleApplyFilters} className="space-y-5">
             <div className="space-y-1.5">
-              <label className="text-xs font-bold uppercase tracking-wider text-white/50">Search</label>
+              <label className="text-xs font-semibold text-gray-700 block">Keyword</label>
               <input
                 type="text"
                 placeholder="Product name..."
-                className="input-field py-2 text-xs"
+                className="input-field py-2 text-sm"
                 value={keyword}
                 onChange={(e) => setKeyword(e.target.value)}
               />
             </div>
 
-            {/* Category Dropdown */}
             <div className="space-y-1.5">
-              <label className="text-xs font-bold uppercase tracking-wider text-white/50">Category</label>
+              <label className="text-xs font-semibold text-gray-700 block">Department</label>
               <select
-                className="input-field py-2 text-xs appearance-none bg-dark-800"
+                className="input-field py-2 text-sm bg-white"
                 value={category}
                 onChange={(e) => setCategory(e.target.value)}
               >
-                <option value="">All Categories</option>
+                <option value="">All Departments</option>
                 <option value="Electronics">Electronics</option>
                 <option value="Clothing">Clothing</option>
                 <option value="Footwear">Footwear</option>
@@ -110,100 +153,115 @@ const Products = () => {
               </select>
             </div>
 
-            {/* Price Range */}
-            <div className="space-y-2">
-              <label className="text-xs font-bold uppercase tracking-wider text-white/50 block">Price Range (Rs.)</label>
+            <div className="space-y-1.5">
+              <label className="text-xs font-semibold text-gray-700 block">Price Range (Rs.)</label>
               <div className="flex items-center gap-2">
                 <input
                   type="number"
                   placeholder="Min"
-                  className="input-field py-2 text-xs"
+                  className="input-field py-2 text-sm tabular-price"
                   value={minPrice}
                   onChange={(e) => setMinPrice(e.target.value)}
                 />
-                <span className="text-white/30 text-xs">to</span>
+                <span className="text-gray-400 text-xs">–</span>
                 <input
                   type="number"
                   placeholder="Max"
-                  className="input-field py-2 text-xs"
+                  className="input-field py-2 text-sm tabular-price"
                   value={maxPrice}
                   onChange={(e) => setMaxPrice(e.target.value)}
                 />
               </div>
             </div>
 
-            <button type="submit" className="w-full btn-primary justify-center text-xs py-2.5">
+            <button type="submit" className="w-full btn-primary text-xs py-2.5">
               Apply Filters
             </button>
           </form>
         </aside>
 
         {/* Catalog Grid */}
-        <div className="min-w-0 flex-grow space-y-6">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <h2 className="section-title">Products</h2>
-            <span className="text-sm text-white/40">{products.length} item(s) found</span>
-          </div>
-
+        <div className="min-w-0 flex-1 space-y-6">
           {error && (
-            <div className="p-3 bg-red-500/10 border border-red-500/20 text-red-400 rounded-lg text-xs text-center font-semibold">
+            <div className="p-3.5 bg-red-50 border border-red-200 text-red-700 rounded-lg text-xs font-semibold">
               {error}
             </div>
           )}
 
           {loading ? (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-              {[1, 2, 3].map((num) => (
-                <div key={num} className="h-80 skeleton rounded-lg"></div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6">
+              {[1, 2, 3, 4, 5, 6].map((num) => (
+                <div key={num} className="h-80 skeleton rounded-xl" />
               ))}
             </div>
           ) : products.length === 0 ? (
-            <div className="glass p-12 rounded-lg border border-white/5 text-center space-y-3">
-              <span className="text-4xl block">🔍</span>
-              <h3 className="font-display font-semibold text-lg text-white">No products found</h3>
-              <p className="text-sm text-white/40">Try adjusting your filters or search keywords</p>
+            <div className="surface-card p-12 text-center space-y-3">
+              <h3 className="font-display font-bold text-lg text-gray-950">No matching products</h3>
+              <p className="text-sm text-gray-600 max-w-sm mx-auto">
+                No items matched your current filter selection. Try clearing your filters or switching departments.
+              </p>
+              <div className="pt-2">
+                <button
+                  type="button"
+                  onClick={handleClearFilters}
+                  className="btn-secondary text-xs px-4 py-2"
+                >
+                  Clear Filters
+                </button>
+              </div>
             </div>
           ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6">
               {products.map((prod) => (
-                <div key={prod._id} className="glass rounded-lg border border-white/5 overflow-hidden card-hover flex flex-col">
-                  {/* Product Image */}
-                  <div className="h-48 bg-white/5 relative overflow-hidden shrink-0 flex items-center justify-center">
+                <div key={prod._id} className="surface-card overflow-hidden card-hover flex flex-col">
+                  <Link
+                    to={`/products/${prod._id}`}
+                    className="aspect-[4/3] w-full bg-[#f3f1ec] relative overflow-hidden flex items-center justify-center group"
+                  >
                     {prod.image ? (
                       <img
                         src={prod.image}
                         alt={prod.name}
-                        className="w-full h-full object-cover transition-transform duration-300 hover:scale-105"
+                        referrerPolicy="no-referrer"
+                        className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
                       />
                     ) : (
-                      <span className="text-4xl">📦</span>
+                      <div className="flex flex-col items-center gap-1 text-gray-400">
+                        <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+                        </svg>
+                        <span className="text-xs">No image</span>
+                      </div>
                     )}
-                    {prod.stock === 0 && (
-                      <span className="absolute top-3 right-3 px-2 py-0.5 rounded-full bg-red-500/80 text-white font-bold text-[10px] uppercase">
-                        Out of Stock
-                      </span>
-                    )}
-                  </div>
+                  </Link>
 
-                  {/* Product Details */}
                   <div className="p-5 flex flex-col flex-1 justify-between gap-4">
-                    <div className="space-y-1">
-                      <span className="text-[10px] font-bold text-orange-400 uppercase tracking-wider">
-                        {prod.category}
-                      </span>
-                      <h3 className="font-display font-bold text-white text-base line-clamp-1">
-                        {prod.name}
-                      </h3>
-                      <p className="text-xs text-white/40 line-clamp-2 leading-relaxed">
+                    <div className="space-y-1.5">
+                      <div className="flex items-center gap-2 text-xs text-gray-500">
+                        <span className="uppercase tracking-wider font-medium">{prod.category}</span>
+                        <span aria-hidden="true">·</span>
+                        <span className={prod.stock === 0 ? 'text-red-600 font-medium' : 'text-emerald-700 font-medium'}>
+                          {prod.stock === 0 ? 'Out of stock' : 'In stock'}
+                        </span>
+                      </div>
+                      <Link to={`/products/${prod._id}`}>
+                        <h3 className="font-display font-semibold text-gray-950 text-base line-clamp-1 hover:text-[#e85d04] transition-colors">
+                          {prod.name}
+                        </h3>
+                      </Link>
+                      <p className="text-sm text-gray-600 line-clamp-2 leading-relaxed">
                         {prod.description}
                       </p>
                     </div>
 
-                    <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/5 pt-2">
-                      <span className="font-display font-extrabold text-base text-white">
-                        Rs. {prod.price.toLocaleString()}
+                    <div className="flex items-center justify-between gap-3 border-t border-gray-100 pt-3">
+                      <span className="tabular-price font-display font-bold text-base text-gray-950">
+                        Rs. {Number(prod.price).toLocaleString()}
                       </span>
-                      <Link to={`/products/${prod._id}`} className="btn-primary px-3 py-1.5 text-[10px]">
+                      <Link
+                        to={`/products/${prod._id}`}
+                        className="btn-primary px-3.5 py-1.5 min-h-0 text-xs whitespace-nowrap shrink-0"
+                      >
                         View Details
                       </Link>
                     </div>

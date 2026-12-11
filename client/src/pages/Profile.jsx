@@ -4,31 +4,39 @@ const Profile = () => {
   const { user } = useAuth();
 
   return (
-    <div className="page-container py-16 animate-fade-in-up">
-      <div className="max-w-2xl mx-auto space-y-8 mt-8">
-        <h2 className="section-title">My Profile</h2>
+    <div className="page-container py-12 lg:py-16 animate-fade-in-up">
+      <div className="max-w-2xl mx-auto space-y-6">
+        <div className="border-b border-gray-200/80 pb-5">
+          <h1 className="section-title">My Profile</h1>
+        </div>
 
-        <div className="glass space-y-6 rounded-lg border border-white/5 p-6 sm:p-8">
-          <div className="flex flex-col gap-4 border-b border-white/5 pb-6 sm:flex-row sm:items-center sm:gap-6">
-            <div className="w-16 h-16 rounded-full gradient-primary flex items-center justify-center text-white font-bold text-2xl uppercase">
+        <div className="surface-card p-6 sm:p-8 space-y-6">
+          <div className="flex flex-col gap-4 border-b border-gray-100 pb-6 sm:flex-row sm:items-center sm:gap-5">
+            <div className="w-16 h-16 rounded-full bg-gray-950 text-white flex items-center justify-center font-display font-bold text-2xl uppercase shrink-0">
               {user?.name?.charAt(0) || 'U'}
             </div>
-            <div className="min-w-0 text-center sm:text-left">
-              <h3 className="break-anywhere font-display text-2xl font-bold text-white">{user?.name}</h3>
-              <span className="px-2.5 py-1 rounded-full bg-orange-500/10 border border-orange-500/20 text-xs font-semibold text-orange-400">
-                {user?.role}
-              </span>
+            <div className="min-w-0 space-y-1">
+              <h2 className="break-anywhere font-display text-2xl font-bold text-gray-950">
+                {user?.name}
+              </h2>
+              <p className="text-xs font-semibold uppercase tracking-wider text-[#e85d04]">
+                {user?.role} Account
+              </p>
             </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div>
-              <label className="text-xs font-bold uppercase tracking-wider text-white/40 block mb-1">Email address</label>
-              <p className="break-anywhere font-medium text-white/80">{user?.email}</p>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+            <div className="space-y-1">
+              <span className="text-xs font-semibold uppercase tracking-wider text-gray-500 block">
+                Email Address
+              </span>
+              <p className="break-anywhere font-medium text-gray-900">{user?.email}</p>
             </div>
-            <div>
-              <label className="text-xs font-bold uppercase tracking-wider text-white/40 block mb-1">Member Since</label>
-              <p className="text-white/80 font-medium">
+            <div className="space-y-1">
+              <span className="text-xs font-semibold uppercase tracking-wider text-gray-500 block">
+                Member Since
+              </span>
+              <p className="font-medium text-gray-900 tabular-price">
                 {user?.createdAt ? new Date(user.createdAt).toLocaleDateString() : 'N/A'}
               </p>
             </div>
