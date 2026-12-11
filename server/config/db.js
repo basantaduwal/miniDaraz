@@ -1,18 +1,21 @@
-import dns from 'dns';
-dns.setServers(['1.1.1.1', '8.8.8.8']);
-
 import mongoose from 'mongoose';
+
+mongoose.set('bufferCommands', false); // CRITICAL: fail fast, don't hang
 
 /**
  * Establishes connection to MongoDB database
  */
 const connectDB = async () => {
+  const uri = process.env.MONGO_URI;
+  if (!uri) {
+    console.warn('[AI Studio] MONGO_URI not configured — running without MongoDB');
+    return;
+  }
   try {
-    const conn = await mongoose.connect(process.env.MONGO_URI);
+    const conn = await mongoose.connect(uri, { serverSelectionTimeoutMS: 2000 });
     console.log(`MongoDB Connected: ${conn.connection.host}`);
   } catch (error) {
-    console.error(`Error connecting to MongoDB: ${error.message}`);
-    process.exit(1);
+    console.warn(`MongoDB not connected — some features may not work (${error.message})`);
   }
 };
 

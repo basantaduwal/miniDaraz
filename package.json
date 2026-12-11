@@ -12,9 +12,12 @@
     "server:start": "npm run start --workspace=server",
     "client:dev": "npm run dev --workspace=client",
     "client:build": "npm run build --workspace=client",
+    "build": "npm run build --workspace=client",
+    "start": "node server/server.js",
+    "lint": "npm run lint --workspace=client",
     "install:all": "npm install",
     "test": "npm run test --workspace=server",
-    "dev": "concurrently \"npm run server:dev\" \"npm run client:dev\""
+    "dev": "npm run build --workspace=client && node server/server.js"
   },
   "repository": {
     "type": "git",
@@ -26,8 +29,5 @@
   "bugs": {
     "url": "https://github.com/basantaduwal/mernProject/issues"
   },
-  "homepage": "https://github.com/basantaduwal/mernProject#readme",
-  "devDependencies": {
-    "concurrently": "^10.0.4"
-  }
+  "homepage": "https://github.com/basantaduwal/mernProject#readme"
 }
