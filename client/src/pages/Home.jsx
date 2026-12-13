@@ -63,51 +63,46 @@ const Home = () => {
 
   return (
     <div className="animate-fade-in-up">
-      {/* Section 1: Storefront Hero */}
-      <section className="border-b border-gray-200/80 bg-[#faf9f6]">
-        <div className="page-container py-12 lg:py-20">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-stretch">
-            <div className="lg:col-span-5 flex flex-col justify-center space-y-6">
-              <p className="text-xs font-semibold tracking-wider uppercase text-[#e85d04]">
-                Curated Everyday Storefront
-              </p>
-              <h1 className="font-display font-extrabold text-[clamp(2.25rem,4vw,3.5rem)] leading-[1.08] tracking-tight text-gray-950 [text-wrap:balance]">
-                Thoughtful essentials for work, home, and daily carry.
-              </h1>
-              <p className="text-base text-gray-600 leading-relaxed max-w-md">
-                Explore durable hardware, natural fabrics, and clean homewares—carefully stocked with transparent pricing and direct doorstep delivery.
-              </p>
-              <div className="flex flex-wrap items-center gap-4 pt-2">
-                <Link to="/products" className="btn-primary px-6 py-3 text-sm">
-                  Shop Collection
-                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14 5l7 7m0 0l-7 7m7-7H3" />
-                  </svg>
-                </Link>
-                {!isAuthenticated ? (
-                  <Link to="/register" className="btn-secondary px-5 py-3 text-sm">
-                    Create Account
-                  </Link>
-                ) : (
-                  <Link
-                    to="/products?category=Electronics"
-                    className="text-sm font-semibold text-gray-700 hover:text-gray-950 underline underline-offset-4 transition-colors"
-                  >
-                    Browse Electronics
-                  </Link>
-                )}
-              </div>
-            </div>
+      {/* Section 1: Full-Background Hero */}
+      <section className="relative overflow-hidden bg-gray-950 min-h-[460px] lg:min-h-[540px] flex items-center">
+        <img
+          src={heroCollectionImg}
+          alt="Curated collection of wireless headphones, ceramic coffee carafe, knitwear, and wristwatch"
+          referrerPolicy="no-referrer"
+          className="absolute inset-0 w-full h-full object-cover"
+        />
+        <div
+          className="absolute inset-0 bg-gradient-to-r from-black/80 via-black/55 to-black/25"
+          aria-hidden="true"
+        />
 
-            <div className="lg:col-span-7">
-              <div className="relative h-72 sm:h-96 lg:h-full lg:min-h-[420px] rounded-xl overflow-hidden bg-[#f3f1ec] border border-gray-200/80">
-                <img
-                  src={heroCollectionImg}
-                  alt="Curated collection of wireless headphones, ceramic coffee carafe, knitwear, and wristwatch"
-                  referrerPolicy="no-referrer"
-                  className="w-full h-full object-cover"
-                />
-              </div>
+        <div className="relative z-10 page-container py-16 lg:py-24">
+          <div className="max-w-xl space-y-5">
+            <h1 className="font-display font-extrabold text-[clamp(2.25rem,4vw,3.5rem)] leading-[1.08] tracking-tight text-white [text-wrap:balance]">
+              Thoughtful essentials for work, home, and daily carry.
+            </h1>
+            <p className="text-base text-white/85 leading-relaxed max-w-md">
+              Explore durable hardware, natural fabrics, and clean homewares—carefully stocked with transparent pricing and direct doorstep delivery.
+            </p>
+            <div className="flex flex-wrap items-center gap-4 pt-2">
+              <Link to="/products" className="btn-accent px-6 py-3 text-sm">
+                Shop Collection
+              </Link>
+              {!isAuthenticated ? (
+                <Link
+                  to="/register"
+                  className="inline-flex items-center justify-center rounded-lg border border-white/40 bg-black/25 px-5 py-3 text-sm font-semibold text-white hover:bg-white/15 transition-colors whitespace-nowrap"
+                >
+                  Create Account
+                </Link>
+              ) : (
+                <Link
+                  to="/products?category=Electronics"
+                  className="inline-flex items-center justify-center rounded-lg border border-white/40 bg-black/25 px-5 py-3 text-sm font-semibold text-white hover:bg-white/15 transition-colors whitespace-nowrap"
+                >
+                  Browse Electronics
+                </Link>
+              )}
             </div>
           </div>
         </div>
@@ -125,9 +120,9 @@ const Home = () => {
             </div>
             <Link
               to="/products"
-              className="text-sm font-semibold text-gray-900 hover:text-[#e85d04] transition-colors whitespace-nowrap shrink-0"
+              className="text-sm font-semibold text-gray-900 hover:text-[#e85d04] transition-colors whitespace-nowrap shrink-0 underline underline-offset-4"
             >
-              View full catalog →
+              View full catalog
             </Link>
           </div>
 
@@ -244,7 +239,7 @@ const Home = () => {
                         Rs. {Number(prod.price).toLocaleString()}
                       </span>
                       <span className="text-xs font-semibold text-gray-700 group-hover:text-[#e85d04] transition-colors">
-                        View details →
+                        View details
                       </span>
                     </div>
                   </div>

@@ -175,8 +175,8 @@ const Cart = () => {
                 >
                   Clear Cart
                 </button>
-                <Link to="/products" className="text-xs text-gray-700 hover:text-[#e85d04] font-semibold transition-colors">
-                  ← Continue Shopping
+                <Link to="/products" className="text-xs text-gray-700 hover:text-[#e85d04] font-semibold underline underline-offset-4 transition-colors">
+                  Continue Shopping
                 </Link>
               </div>
             </div>
