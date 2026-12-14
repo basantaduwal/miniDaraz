@@ -7,6 +7,7 @@ import mongoose from 'mongoose';
 import { fileURLToPath } from 'url';
 import { apiLimiter } from './middleware/rateLimiter.js';
 import { notFound, errorHandler } from './middleware/errorMiddleware.js';
+import { filterOfflineProducts, findOfflineProductById } from './utils/seedProducts.js';
 import authRoutes from './routes/authRoutes.js';
 import userRoutes from './routes/userRoutes.js';
 import productRoutes from './routes/productRoutes.js';
@@ -118,10 +119,19 @@ app.use((err, req, res, next) => {
     ));
 
   if (isDbError) {
-    console.warn('[AI Studio] Database offline — returning mock empty response');
+    console.warn('[AI Studio] Database offline — returning starter catalog fallback');
     if (req.method === 'GET') {
       if (req.path === '/api/products') {
-        return res.json({ success: true, count: 0, products: [] });
+        const products = filterOfflineProducts(req.query);
+        return res.json({ success: true, count: products.length, products });
+      }
+      if (req.path.startsWith('/api/products/')) {
+        const id = req.path.replace('/api/products/', '').replace(/\/$/, '');
+        const product = findOfflineProductById(id);
+        if (!product) {
+          return res.status(404).json({ success: false, message: 'Product not found' });
+        }
+        return res.json({ success: true, product });
       }
       if (req.path === '/api/orders' || req.path === '/api/orders/my-orders') {
         return res.json({ success: true, count: 0, orders: [] });

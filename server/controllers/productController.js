@@ -19,7 +19,7 @@ const buildImagePath = (imagePath) => {
  * Helper: Delete an image file from disk if it exists
  */
 const deleteImageFile = (imagePath) => {
-  if (!imagePath) return;
+  if (!imagePath || !imagePath.startsWith('/uploads/')) return;
   const fullPath = buildImagePath(imagePath);
   if (fs.existsSync(fullPath)) {
     fs.unlinkSync(fullPath);

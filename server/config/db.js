@@ -1,4 +1,5 @@
 import mongoose from 'mongoose';
+import { seedDefaultProducts } from '../utils/seedProducts.js';
 
 mongoose.set('bufferCommands', false); // CRITICAL: fail fast, don't hang
 
@@ -14,9 +15,13 @@ const connectDB = async () => {
   try {
     const conn = await mongoose.connect(uri, { serverSelectionTimeoutMS: 10000 });
     console.log(`MongoDB Connected: ${conn.connection.host}`);
+    await seedDefaultProducts();
   } catch (error) {
-    console.error(`MongoDB connection failed (${error.message}). Retrying in 15s...`);
-    setTimeout(connectDB, 15000).unref();
+    console.warn(`MongoDB not connected — running in offline mode (${error.message})`);
+    const isLocalUri = uri.includes('127.0.0.1') || uri.includes('localhost');
+    if (!isLocalUri && process.env.NODE_ENV === 'production') {
+      setTimeout(connectDB, 15000).unref();
+    }
   }
 };
 

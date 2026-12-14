@@ -16,8 +16,13 @@ export default defineConfig({
         changeOrigin: true,
         secure: false,
       },
-      // Proxy /uploads (product images) to the backend static server
+      // Proxy /uploads and /public (product images) to the backend static server
       '/uploads': {
+        target: 'http://localhost:3000',
+        changeOrigin: true,
+        secure: false,
+      },
+      '/public': {
         target: 'http://localhost:3000',
         changeOrigin: true,
         secure: false,
