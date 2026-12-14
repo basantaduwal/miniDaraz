@@ -12,10 +12,11 @@ const connectDB = async () => {
     return;
   }
   try {
-    const conn = await mongoose.connect(uri, { serverSelectionTimeoutMS: 2000 });
+    const conn = await mongoose.connect(uri, { serverSelectionTimeoutMS: 10000 });
     console.log(`MongoDB Connected: ${conn.connection.host}`);
   } catch (error) {
-    console.warn(`MongoDB not connected — some features may not work (${error.message})`);
+    console.error(`MongoDB connection failed (${error.message}). Retrying in 15s...`);
+    setTimeout(connectDB, 15000).unref();
   }
 };
 

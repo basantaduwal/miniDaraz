@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import api from '../services/api';
 import useAuth from '../hooks/useAuth';
+import { resolveImageUrl } from '../utils/imageUrl';
 
 import heroCollectionImg from '../assets/images/hero_curated_collection_1796973683770.jpg';
 import electronicsImg from '../assets/images/dept_electronics_studio_1796973684136.jpg';
@@ -209,7 +210,7 @@ const Home = () => {
                   <div className="aspect-[4/3] w-full bg-[#f3f1ec] overflow-hidden flex items-center justify-center">
                     {prod.image ? (
                       <img
-                        src={prod.image}
+                        src={resolveImageUrl(prod.image)}
                         alt={prod.name}
                         referrerPolicy="no-referrer"
                         className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"

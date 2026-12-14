@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import useCart from '../hooks/useCart';
 import api from '../services/api';
+import { resolveImageUrl } from '../utils/imageUrl';
 
 const Cart = () => {
   const { cart, updateCartItem, removeCartItem, clearCart } = useCart();
@@ -120,7 +121,7 @@ const Cart = () => {
                     <div className="w-20 h-16 rounded-lg bg-[#f3f1ec] flex items-center justify-center shrink-0 overflow-hidden border border-gray-200/60">
                       {item.product.image ? (
                         <img
-                          src={item.product.image}
+                          src={resolveImageUrl(item.product.image)}
                           alt={item.product.name}
                           referrerPolicy="no-referrer"
                           className="w-full h-full object-cover"

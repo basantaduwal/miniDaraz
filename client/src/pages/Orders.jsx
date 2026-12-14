@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import api from '../services/api';
+import { resolveImageUrl } from '../utils/imageUrl';
 
 const Orders = () => {
   const [orders, setOrders] = useState([]);
@@ -125,7 +126,7 @@ const Orders = () => {
                       <div className="w-12 h-12 rounded-lg bg-[#f3f1ec] border border-gray-200/60 flex items-center justify-center shrink-0 overflow-hidden">
                         {item.product?.image ? (
                           <img
-                            src={item.product.image}
+                            src={resolveImageUrl(item.product.image)}
                             alt={item.product.name}
                             referrerPolicy="no-referrer"
                             className="w-full h-full object-cover"

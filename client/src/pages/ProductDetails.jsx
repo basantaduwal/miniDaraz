@@ -3,6 +3,7 @@ import { useParams, useNavigate, Link } from 'react-router-dom';
 import api from '../services/api';
 import useCart from '../hooks/useCart';
 import useAuth from '../hooks/useAuth';
+import { resolveImageUrl } from '../utils/imageUrl';
 
 const ProductDetails = () => {
   const { id } = useParams();
@@ -101,7 +102,7 @@ const ProductDetails = () => {
           <div className="relative aspect-[4/3] w-full rounded-xl overflow-hidden bg-[#f3f1ec] border border-gray-200/80 flex items-center justify-center">
             {product.image ? (
               <img
-                src={product.image}
+                src={resolveImageUrl(product.image)}
                 alt={product.name}
                 referrerPolicy="no-referrer"
                 className="w-full h-full object-cover"

@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import api from '../services/api';
+import { resolveImageUrl } from '../utils/imageUrl';
 
 const CATEGORY_OPTIONS = ['Electronics', 'Clothing', 'Footwear', 'Books', 'Home & Kitchen'];
 
@@ -212,7 +213,7 @@ const AdminProducts = () => {
                     <td className="p-4 flex items-center gap-3">
                       <div className="w-10 h-10 rounded-lg bg-[#f3f1ec] border border-gray-200/70 flex items-center justify-center shrink-0 overflow-hidden">
                         {prod.image ? (
-                          <img src={prod.image} alt={prod.name} referrerPolicy="no-referrer" className="w-full h-full object-cover" />
+                          <img src={resolveImageUrl(prod.image)} alt={prod.name} referrerPolicy="no-referrer" className="w-full h-full object-cover" />
                         ) : (
                           <span className="text-[10px] text-gray-400">Img</span>
                         )}
